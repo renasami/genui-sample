@@ -1,9 +1,10 @@
 "use client";
 
-import { applySpecStreamPatch, type Spec } from "@json-render/core";
+import type { Spec } from "@json-render/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { ChunkSchema, type ChatRequest, type ToolStep } from "@/agent/protocol";
+import { applyPatchImmutable } from "@/lib/immutable-patch";
 
 export type ToolState = { step: ToolStep; status: "running" | "done" };
 
@@ -70,7 +71,7 @@ export function useAgentChat(options: {
       const body: ChatRequest = { message: prompt, scenarioId, context: contextRef.current };
       const speed = options.speed ?? 1;
 
-      // spec はパッチを当てるたびに複製し、React に変更を検知させる
+      // spec は構造共有でパッチを当てる（変更のない要素は参照が変わらず再描画・再アニメーションされない）
       let spec: Record<string, unknown> = {};
 
       try {
@@ -115,8 +116,7 @@ export function useAgentChat(options: {
                 update(assistantId, (m) => ({ ...m, text: m.text + chunk.delta }));
                 break;
               case "patch": {
-                spec = structuredClone(spec);
-                applySpecStreamPatch(spec, chunk.patch as Parameters<typeof applySpecStreamPatch>[1]);
+                spec = applyPatchImmutable(spec, chunk.patch);
                 const snapshot = spec as unknown as Spec;
                 update(assistantId, (m) => ({ ...m, spec: snapshot, patchCount: m.patchCount + 1 }));
                 break;
