@@ -58,7 +58,7 @@ body {
 @keyframes genui-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -66,7 +66,7 @@ body {
   }
 }
 .genui-in {
-  animation: genui-in 280ms ease-out both;
+  animation: genui-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes caret {
@@ -83,4 +83,26 @@ body {
 
 .scrollbar-thin {
   scrollbar-width: thin;
+}
+
+/* 次の UI 要素を生成中であることを示すスケルトン */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.genui-skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genui-in,
+  .genui-skeleton {
+    animation: none;
+  }
 }

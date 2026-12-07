@@ -42,6 +42,19 @@ function ToolSteps({ tools }: { tools: AssistantMessage["tools"] }) {
   );
 }
 
+/** 次の UI 要素が届くまでの「生成中」表示 */
+function GeneratingSkeleton({ started }: { started: boolean }) {
+  return (
+    <div className="flex flex-col gap-2" aria-live="polite">
+      <p className="flex items-center gap-1.5 text-[11px] text-ink-3">
+        <Loader2 className="size-3 animate-spin" />
+        {started ? "UIを生成しています…" : "回答に使うUIを組み立てています…"}
+      </p>
+      <div className="genui-skeleton h-24 rounded-xl" />
+    </div>
+  );
+}
+
 function SpecInspector({ message }: { message: AssistantMessage }) {
   const [copied, setCopied] = useState(false);
   const json = JSON.stringify(message.spec, null, 2);
@@ -107,6 +120,7 @@ function AssistantBody({
       {message.spec && (
         <GenUIView spec={message.spec} loading={streaming} handlers={handlers} />
       )}
+      {streaming && message.text && <GeneratingSkeleton started={!!message.spec?.root} />}
       {message.status === "error" && (
         <p className="rounded-lg border border-negative/30 bg-negative-soft px-3 py-2 text-sm text-negative">
           エラーが発生しました: {message.error}

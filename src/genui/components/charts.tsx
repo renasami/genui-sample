@@ -27,6 +27,13 @@ export const PALETTE = ["#1f3a8a", "#ea580c", "#16a34a", "#9333ea", "#0891b2", "
 type Row = Record<string, string | number | null>;
 type Series = { key: string; label: string; color?: string };
 
+/** 描画アニメーション（線を引く・棒が伸びる）。要素がストリームで届いたときに一度だけ再生される */
+const ANIM = {
+  isAnimationActive: true,
+  animationDuration: 1200,
+  animationEasing: "ease-out" as const,
+};
+
 const colorOf = (s: Series, i: number) => s.color ?? PALETTE[i % PALETTE.length];
 
 const axisProps = {
@@ -105,7 +112,8 @@ export function LineChart({
             dot={{ r: 2.5 }}
             activeDot={{ r: 4 }}
             connectNulls
-            isAnimationActive={false}
+            {...ANIM}
+            animationBegin={i * 250}
           />
         ))}
       </ComposedChart>
@@ -170,7 +178,7 @@ export function BarChart({
             stackId={stacked ? "stack" : undefined}
             radius={stacked ? 0 : 3}
             maxBarSize={36}
-            isAnimationActive={false}
+            {...ANIM}
           />
         ))}
       </ComposedChart>
@@ -233,7 +241,7 @@ export function ComboChart({
             fillOpacity={0.85}
             radius={3}
             maxBarSize={32}
-            isAnimationActive={false}
+            {...ANIM}
           />
         ))}
         {lines.map((s, i) => (
@@ -247,7 +255,8 @@ export function ComboChart({
             strokeWidth={2}
             dot={{ r: 2.5 }}
             connectNulls
-            isAnimationActive={false}
+            {...ANIM}
+            animationBegin={700}
           />
         ))}
       </ComposedChart>
@@ -278,7 +287,7 @@ export function DonutChart({
               outerRadius={84}
               paddingAngle={1.5}
               stroke="none"
-              isAnimationActive={false}
+              {...ANIM}
             >
               {data.map((_, i) => (
                 <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -333,7 +342,7 @@ export function RadarChart({
             fill={colorOf(s, i)}
             fillOpacity={0.12}
             strokeWidth={2}
-            isAnimationActive={false}
+            {...ANIM}
           />
         ))}
         <Legend {...legendProps} />
