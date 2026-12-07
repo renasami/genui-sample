@@ -123,16 +123,19 @@ export function planResponse(req: ChatRequest): PlannedResponse {
   return { scenario, companyId, chunks };
 }
 
-/** チャンク種別ごとの擬似レイテンシ（ms） */
+/**
+ * チャンク種別ごとの擬似レイテンシ（ms）。speed=1 が基準。
+ * 実際の LLM 応答に近い体感になるよう、やや遅めに設定している。
+ */
 export function delayFor(chunk: Chunk, speed = 1): number {
   const base = (() => {
     switch (chunk.type) {
       case "tool":
-        return chunk.status === "start" ? 80 : 420;
+        return chunk.status === "start" ? 160 : 840;
       case "text-delta":
-        return 22;
+        return 44;
       case "patch":
-        return 55;
+        return 110;
       default:
         return 0;
     }
