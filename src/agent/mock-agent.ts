@@ -125,20 +125,26 @@ export function planResponse(req: ChatRequest): PlannedResponse {
 
 /**
  * チャンク種別ごとの擬似レイテンシ（ms）。speed=1 が基準。
- * 実際の LLM 応答に近い体感になるよう、やや遅めに設定している。
+ *
+ * 実際の LLM はトークンを順に出力するため、データ量の多い要素（チャートや表）ほど
+ * 出力に時間がかかる。パッチの JSON 文字数に比例した待ち時間を入れてそれを再現する。
  */
 export function delayFor(chunk: Chunk, speed = 1): number {
   const base = (() => {
     switch (chunk.type) {
       case "tool":
-        return chunk.status === "start" ? 160 : 840;
+        return chunk.status === "start" ? 200 : 1000;
       case "text-delta":
-        return 44;
-      case "patch":
-        return 110;
+        return 60;
+      case "patch": {
+        // 親子付けだけのパッチはほぼ一瞬
+        if (chunk.patch.path.endsWith("/children/-")) return 40;
+        const size = JSON.stringify(chunk.patch.value ?? null).length;
+        return Math.min(2400, 180 + size * 1.1);
+      }
       default:
         return 0;
     }
   })();
-  return Math.round(base / speed);
+  return speed === 0 ? 0 : Math.round(base / speed);
 }
