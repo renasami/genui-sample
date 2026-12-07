@@ -100,6 +100,7 @@ export const catalog = defineCatalog(schema, {
         value: z.number().nullable(),
         format: ValueFormat.optional(),
         delta: z.number().nullable().optional().describe("前期比など（%ポイントではなく%）"),
+        deltaUnit: z.enum(["%", "pt", "回", "倍"]).optional().describe("delta の単位。既定は %"),
         deltaLabel: z.string().optional(),
         trend: z.array(z.number()).optional().describe("スパークライン用の時系列"),
         tone: Tone.optional(),

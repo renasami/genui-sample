@@ -23,20 +23,28 @@ export const toneClass: Record<Tone, { text: string; soft: string; border: strin
   negative: { text: "text-negative", soft: "bg-negative-soft", border: "border-negative/30" },
 };
 
-/** `**太字**` だけをサポートする最小のインライン装飾 */
+/** `**太字**` と `` `コード` `` だけをサポートする最小のインライン装飾 */
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return (
     <>
-      {parts.map((p, i) =>
-        p.startsWith("**") && p.endsWith("**") ? (
-          <strong key={i} className="font-semibold text-ink">
-            {p.slice(2, -2)}
-          </strong>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
+      {parts.map((p, i) => {
+        if (p.startsWith("**") && p.endsWith("**")) {
+          return (
+            <strong key={i} className="font-semibold text-ink">
+              {p.slice(2, -2)}
+            </strong>
+          );
+        }
+        if (p.startsWith("`") && p.endsWith("`")) {
+          return (
+            <code key={i} className="rounded bg-surface-2 px-1 py-px font-mono text-[0.85em] text-ink">
+              {p.slice(1, -1)}
+            </code>
+          );
+        }
+        return <span key={i}>{p}</span>;
+      })}
     </>
   );
 }
@@ -172,8 +180,20 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
     .map((v, i) => `${(i / (values.length - 1)) * w},${h - ((v - min) / span) * (h - 2) - 1}`)
     .join(" ");
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible" aria-hidden>
-      <polyline points={pts} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="none"
+      className="size-full overflow-visible"
+      aria-hidden
+    >
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
@@ -183,6 +203,7 @@ export function KpiCard({
   value,
   format = "number",
   delta,
+  deltaUnit = "%",
   deltaLabel,
   trend,
   tone,
@@ -191,6 +212,7 @@ export function KpiCard({
   value: number | null;
   format?: ValueFormat;
   delta?: number | null;
+  deltaUnit?: "%" | "pt" | "回" | "倍";
   deltaLabel?: string;
   trend?: number[];
   tone?: Tone;
@@ -202,21 +224,23 @@ export function KpiCard({
   return (
     <div className="genui-in min-w-0 rounded-xl border border-line bg-surface p-3">
       <p className="truncate text-xs text-ink-3">{label}</p>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <p className="num truncate text-xl font-semibold tracking-tight text-ink">
+      <div className="mt-1 flex items-end justify-between gap-3">
+        <p className="num shrink-0 text-xl font-semibold tracking-tight text-ink">
           {formatValue(value, format)}
         </p>
         {trend && (
-          <Sparkline
-            values={trend}
-            color={autoTone === "negative" ? "var(--negative)" : "var(--accent)"}
-          />
+          <div className="h-6 max-w-20 min-w-8 flex-1">
+            <Sparkline
+              values={trend}
+              color={autoTone === "negative" ? "var(--negative)" : "var(--accent)"}
+            />
+          </div>
         )}
       </div>
       {delta !== undefined && (
         <p className={clsx("mt-1 flex items-center gap-1 text-xs", t.text)}>
           {delta !== null && <Arrow className="size-3.5" aria-hidden />}
-          <span className="num">{formatDelta(delta)}</span>
+          <span className="num">{formatDelta(delta, deltaUnit)}</span>
           {deltaLabel && <span className="text-ink-3">{deltaLabel}</span>}
         </p>
       )}

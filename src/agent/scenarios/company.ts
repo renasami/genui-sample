@@ -76,7 +76,7 @@ export const overview: Scenario = {
           value: l.roe,
           format: "percent",
           delta: diff(c, "roe"),
-          deltaLabel: "pt",
+          deltaUnit: "pt", deltaLabel: "前期差",
           trend: trend(c, "roe"),
         }),
         b.el("KpiCard", {
@@ -84,7 +84,7 @@ export const overview: Scenario = {
           value: l.equityRatio,
           format: "percent",
           delta: diff(c, "equityRatio"),
-          deltaLabel: "pt",
+          deltaUnit: "pt", deltaLabel: "前期差",
           tone: "neutral",
         }),
       ]),
@@ -498,10 +498,10 @@ export const dupont: Scenario = {
     }));
     const root = b.el("Stack", { gap: "md" }, [
       b.el("Grid", { columns: 4 }, [
-        b.el("KpiCard", { label: "ROE", value: l.roe, format: "percent", delta: diff(c, "roe"), deltaLabel: "pt" }),
-        b.el("KpiCard", { label: "① 売上高純利益率", value: l.netMargin, format: "percent", delta: diff(c, "netMargin"), deltaLabel: "pt" }),
-        b.el("KpiCard", { label: "② 総資産回転率", value: l.assetTurnover, format: "times", delta: Math.round((l.assetTurnover - p.assetTurnover) * 100) / 100, deltaLabel: "回" }),
-        b.el("KpiCard", { label: "③ 財務レバレッジ", value: l.leverage, format: "times", delta: Math.round((l.leverage - p.leverage) * 100) / 100, deltaLabel: "倍" }),
+        b.el("KpiCard", { label: "ROE", value: l.roe, format: "percent", delta: diff(c, "roe"), deltaUnit: "pt", deltaLabel: "前期差" }),
+        b.el("KpiCard", { label: "① 売上高純利益率", value: l.netMargin, format: "percent", delta: diff(c, "netMargin"), deltaUnit: "pt", deltaLabel: "前期差" }),
+        b.el("KpiCard", { label: "② 総資産回転率", value: l.assetTurnover, format: "times", delta: Math.round((l.assetTurnover - p.assetTurnover) * 100) / 100, deltaUnit: "回", deltaLabel: "前期差" }),
+        b.el("KpiCard", { label: "③ 財務レバレッジ", value: l.leverage, format: "times", delta: Math.round((l.leverage - p.leverage) * 100) / 100, deltaUnit: "倍", deltaLabel: "前期差" }),
       ]),
       b.el("Text", {
         text: "**ROE ≒ ① 純利益率 × ② 総資産回転率 × ③ 財務レバレッジ**。どの要素がROEを動かしているかを確認できます（ROEは期中平均自己資本ベースのため概算）。",
