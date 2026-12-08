@@ -72,6 +72,10 @@ body {
 .genui-in {
   animation: genui-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* 静的表示（ノートに貼り付けた回答など）ではフェードインしない */
+.genui-static .genui-in {
+  animation: none;
+}
 
 @keyframes caret {
   50% {

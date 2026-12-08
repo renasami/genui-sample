@@ -21,6 +21,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatAxis, formatValue, type ValueFormat } from "@/lib/format";
+import { useGenUIMotion } from "@/genui/motion";
 
 export const PALETTE = ["#1f3a8a", "#ea580c", "#16a34a", "#9333ea", "#0891b2", "#ca8a04"];
 
@@ -33,6 +34,12 @@ const ANIM = {
   animationDuration: 1200,
   animationEasing: "ease-out" as const,
 };
+const NO_ANIM = { isAnimationActive: false } as const;
+
+/** コンテキストに応じたアニメーション設定（静的表示ではアニメーションしない） */
+function useAnim() {
+  return useGenUIMotion() ? ANIM : NO_ANIM;
+}
 
 const colorOf = (s: Series, i: number) => s.color ?? PALETTE[i % PALETTE.length];
 
@@ -90,6 +97,7 @@ export function LineChart({
   height?: number;
   referenceY?: number;
 }) {
+  const anim = useAnim();
   return (
     <Frame height={height}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
@@ -112,7 +120,7 @@ export function LineChart({
             dot={{ r: 2.5 }}
             activeDot={{ r: 4 }}
             connectNulls
-            {...ANIM}
+            {...anim}
             animationBegin={i * 250}
           />
         ))}
@@ -138,6 +146,7 @@ export function BarChart({
   horizontal?: boolean;
   height?: number;
 }) {
+  const anim = useAnim();
   return (
     <Frame height={height}>
       <ComposedChart
@@ -178,7 +187,7 @@ export function BarChart({
             stackId={stacked ? "stack" : undefined}
             radius={stacked ? 0 : 3}
             maxBarSize={36}
-            {...ANIM}
+            {...anim}
           />
         ))}
       </ComposedChart>
@@ -203,6 +212,7 @@ export function ComboChart({
   lineFormat?: ValueFormat;
   height?: number;
 }) {
+  const anim = useAnim();
   const lineKeys = new Set(lines.map((l) => l.key));
   return (
     <Frame height={height}>
@@ -241,7 +251,7 @@ export function ComboChart({
             fillOpacity={0.85}
             radius={3}
             maxBarSize={32}
-            {...ANIM}
+            {...anim}
           />
         ))}
         {lines.map((s, i) => (
@@ -255,7 +265,7 @@ export function ComboChart({
             strokeWidth={2}
             dot={{ r: 2.5 }}
             connectNulls
-            {...ANIM}
+            {...anim}
             animationBegin={700}
           />
         ))}
@@ -273,6 +283,7 @@ export function DonutChart({
   format?: ValueFormat;
   centerLabel?: string;
 }) {
+  const anim = useAnim();
   const total = data.reduce((a, b) => a + b.value, 0);
   return (
     <div className="genui-in grid grid-cols-1 items-center gap-4 @md:grid-cols-[180px_1fr]">
@@ -287,7 +298,7 @@ export function DonutChart({
               outerRadius={84}
               paddingAngle={1.5}
               stroke="none"
-              {...ANIM}
+              {...anim}
             >
               {data.map((_, i) => (
                 <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -327,6 +338,7 @@ export function RadarChart({
   series: Series[];
   max?: number;
 }) {
+  const anim = useAnim();
   return (
     <Frame height={280}>
       <RRadarChart data={data} outerRadius="70%">
@@ -342,7 +354,7 @@ export function RadarChart({
             fill={colorOf(s, i)}
             fillOpacity={0.12}
             strokeWidth={2}
-            {...ANIM}
+            {...anim}
           />
         ))}
         <Legend {...legendProps} />

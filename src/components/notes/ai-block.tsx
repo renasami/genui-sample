@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { streamAgent, type AgentAnswer } from "@/agent/client";
 import type { GenUIHandlers } from "@/components/chat/genui-view";
 import { AnswerView } from "@/components/chat/message-item";
+import { StaticGenUI } from "@/genui/motion";
 import { aiAnswerBlock, parseSnapshot, snapshotToAnswer, toSnapshot } from "@/notes/ai-snapshot";
 
 const QUICK_PROMPTS = [
@@ -217,7 +218,14 @@ function AiAnswerBlock({
       </Group>
 
       {answer ? (
-        <AnswerView answer={answer} handlers={handlers} />
+        running ? (
+          <AnswerView answer={answer} handlers={handlers} />
+        ) : (
+          // 保存済みの回答は読み返す用途なので、チャート等はアニメーションせず即座に表示する
+          <StaticGenUI>
+            <AnswerView answer={answer} handlers={handlers} />
+          </StaticGenUI>
+        )
       ) : running ? (
         <Text size="sm" c="dimmed">
           質問を送信しています…
