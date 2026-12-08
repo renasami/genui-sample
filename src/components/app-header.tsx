@@ -6,6 +6,7 @@ const NAV = [
   { href: "/", label: "ホーム" },
   { href: "/chat", label: "フルページ" },
   { href: "/workspace", label: "サイドバー" },
+  { href: "/notes", label: "エクストリームノート" },
 ] as const;
 
 export function Brand() {
