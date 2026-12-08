@@ -14,11 +14,25 @@
 | `/` | トップ。2つの UI 形態・収録企業・サンプル質問 |
 | `/chat` | **フルページ型**。全画面チャット。`?scenario=<id>` や `?q=<質問>` で自動再生 |
 | `/workspace` | **サイドバー型**。企業ページを見ながら右パネルで質問（`?company=minato\|solaris\|haruka`） |
+| `/notes` | **エクストリームノート**。AI の回答をグラフごと貼り付けられるブロックエディタ（下記） |
 
 回答の下の「spec を見る」で、生成された json-render spec（JSON）とパッチ数を確認できます。
 ヘッダーの「応答速度」でモックのストリーミング速度を切り替えられます。
 モックは実際の LLM に近い体感になるよう、データ量の多い要素（チャート・表）ほど届くまでに時間をかけ、
 チャートは届いた時点で描画アニメーションを再生します。
+
+## エクストリームノート
+
+Notion のようなページ型ノートに、生成UI付きの AI 回答をブロックとして埋め込めます。
+
+- **ページ**: 左のツリーで作成・入れ子・検索・削除。アイコン（絵文字）とタイトルを編集可能
+- **ブロック編集**: `/` でブロック追加、Markdown 記法（`#` `-` `[]`）、ドラッグで並べ替え
+- **AI 回答ブロック**: `/AI` で挿入して質問すると、その場でストリーミング生成。完成した回答（テキスト＋spec）はスナップショットとして保存され、再表示してもチャートやスライダーはそのまま操作可能。再実行・質問の編集もできる
+- **貼り付け経路**: チャット（`/chat` `/workspace`）の回答下「ノートに追加」→ 既存ページ or 新しいページ。ノート画面右上「AI」パネルの回答は「このページに挿入」
+- **保存先**: ブラウザの localStorage（`extreme-note:v1`）。サーバーには保存しません。「サンプルに戻す」で初期状態に戻せます
+
+エディタは [BlockNote](https://www.blocknotejs.org/)（Mantine 版）、ノート周りの UI は [Mantine](https://mantine.dev/) を使用しています。
+AI 回答ブロックは BlockNote のカスタムブロック（`aiAnswer`）で、中身は他画面と同じ json-render の Renderer です。
 
 ## 収録企業（架空）
 
@@ -55,7 +69,7 @@
 
 ## 技術構成
 
-Next.js 16 (App Router) / TypeScript / Zod / TanStack Query / Tailwind CSS v4 / json-render / Recharts
+Next.js 16 (App Router) / TypeScript / Zod / TanStack Query / Tailwind CSS v4 / json-render / Recharts / Mantine + BlockNote（ノート）
 
 ```
 src/
@@ -74,7 +88,8 @@ src/
 │   ├── data-tools.ts    #   エージェントが使う「ツール」相当のデータ関数
 │   └── scenarios/       #   18 シナリオの定義
 ├── hooks/               # React Query フック / useAgentChat（ストリーム読取）
-├── components/          # チャット UI・フルページ・ワークスペース
+├── notes/               # ノートの保存（localStorage + Zod）・初期データ・AI 回答スナップショット
+├── components/          # チャット UI・フルページ・ワークスペース・ノート（notes/）
 └── app/                 # ページと API ルート
 ```
 
