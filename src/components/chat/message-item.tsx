@@ -2,8 +2,10 @@
 
 import { clsx } from "clsx";
 import { Braces, Check, Copy, Loader2, Wrench } from "lucide-react";
-import { useState } from "react";
-import type { AssistantMessage, ChatMessage } from "@/hooks/use-agent-chat";
+import { useState, type ReactNode } from "react";
+import type { AgentAnswer } from "@/agent/client";
+import type { ChatMessage } from "@/hooks/use-agent-chat";
+import { AddToNoteButton } from "@/components/notes/add-to-note";
 import { RichText } from "@/genui/components/primitives";
 import { GenUIView, type GenUIHandlers } from "./genui-view";
 
@@ -21,7 +23,7 @@ export function AgentMark({ className }: { className?: string }) {
   );
 }
 
-function ToolSteps({ tools }: { tools: AssistantMessage["tools"] }) {
+function ToolSteps({ tools }: { tools: AgentAnswer["tools"] }) {
   if (tools.length === 0) return null;
   return (
     <ul className="flex flex-col gap-1">
@@ -55,7 +57,7 @@ function GeneratingSkeleton({ started }: { started: boolean }) {
   );
 }
 
-function SpecInspector({ message }: { message: AssistantMessage }) {
+function SpecInspector({ message }: { message: AgentAnswer }) {
   const [copied, setCopied] = useState(false);
   const json = JSON.stringify(message.spec, null, 2);
   return (
@@ -83,12 +85,19 @@ function SpecInspector({ message }: { message: AssistantMessage }) {
   );
 }
 
-function AssistantBody({
-  message,
+/**
+ * エージェントの回答（ツール実行・テキスト・生成UI）を表示する。
+ * チャットのメッセージとノートの AI ブロックの両方で使う。
+ */
+export function AnswerView({
+  answer: message,
   handlers,
+  actions,
 }: {
-  message: AssistantMessage;
+  answer: AgentAnswer;
   handlers: GenUIHandlers;
+  /** フッターに並べる追加の操作（ノートに追加など） */
+  actions?: ReactNode;
 }) {
   const [showSpec, setShowSpec] = useState(false);
   const streaming = message.status === "streaming";
@@ -149,6 +158,7 @@ function AssistantBody({
               {showSpec ? "spec を隠す" : "spec を見る"}
             </button>
           )}
+          {actions}
         </div>
       )}
       {showSpec && <SpecInspector message={message} />}
@@ -181,7 +191,11 @@ export function MessageItem({
   return (
     <div className={clsx("flex min-w-0", compact ? "gap-0" : "gap-3")}>
       {!compact && <AgentMark className="mt-0.5" />}
-      <AssistantBody message={message} handlers={handlers} />
+      <AnswerView
+        answer={message}
+        handlers={handlers}
+        actions={message.status === "done" && <AddToNoteButton message={message} />}
+      />
     </div>
   );
 }
