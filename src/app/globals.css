@@ -1,4 +1,8 @@
+/* Mantine のスタイルを Tailwind の base と utilities の間に置く（preflight に上書きされず、utilities で上書きできる） */
+@layer theme, base, mantine, components, utilities;
 @import "tailwindcss";
+@import "@mantine/core/styles.layer.css";
+@import "@mantine/notifications/styles.layer.css";
 
 :root {
   --bg: #f6f5f1;
@@ -105,4 +109,23 @@ body {
   .genui-skeleton {
     animation: none;
   }
+}
+
+/* エクストリームノート: エディタのフォントをアプリに合わせる */
+.extreme-note .bn-editor {
+  font-family: var(--font-sans);
+  background: transparent;
+}
+
+/*
+ * BlockNote の CSS（レイヤー外）は `.bn-default-styles p { font-size: inherit; margin: 0 }` などを持ち、
+ * AI 回答ブロック内の生成UI（Tailwind utilities）を上書きしてしまう。
+ * ブロック内では revert-layer でレイヤー側（Tailwind / Mantine）の指定に戻す。
+ */
+.bn-default-styles .genui-scope * {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+  margin: revert-layer;
+  padding: revert-layer;
 }

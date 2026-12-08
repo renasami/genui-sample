@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Noto_Sans_JP } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -14,6 +15,13 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // モバイルでキーボード表示時にエディタがリサイズされるように（BlockNote 推奨）
+  interactiveWidget: "resizes-content",
+};
+
 export const metadata: Metadata = {
   title: "GenUI Finance Sandbox",
   description:
@@ -22,7 +30,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja" className={`${noto.variable} ${mono.variable} h-full antialiased`}>
+    <html
+      lang="ja"
+      className={`${noto.variable} ${mono.variable} h-full antialiased`}
+      {...mantineHtmlProps}
+    >
+      <head>
+        <ColorSchemeScript defaultColorScheme="light" />
+      </head>
       <body className="h-full">
         <Providers>{children}</Providers>
       </body>
